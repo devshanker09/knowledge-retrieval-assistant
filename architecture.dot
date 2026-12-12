@@ -1,0 +1,77 @@
+digraph Architecture {
+  graph [rankdir=LR, bgcolor="white", fontname="Helvetica", pad="0.4", nodesep="0.45", ranksep="0.65", splines=ortho];
+  node [shape=box, style="rounded,filled", fillcolor="#F7F9FC", fontname="Helvetica", fontsize=11, margin="0.12,0.08", penwidth=1.2];
+  edge [color="#546E7A", fontname="Helvetica", fontsize=9, arrowsize=0.7];
+
+  agent [label="Support Agent", fillcolor="#E8F3FF"];
+  ui [label="Demo UI"];
+  api [label="FastAPI API", fillcolor="#E8F3FF"];
+  acl [label="Access-Tier Filter"];
+  router [label="Model Router", shape=diamond, fillcolor="#FFF4D6"];
+  small [label="Lower-Cost /\nLower-Latency Model"];
+  strong [label="Strong Reasoning Model"];
+
+  corpus [label="Public or Synthetic\nSupport Corpus", fillcolor="#E7F6EC"];
+  ingest [label="Source-Aware Ingestion"];
+  manuals [label="Manuals"];
+  wiki [label="Wiki Articles"];
+  tickets [label="Resolved Tickets"];
+  chunk [label="Structure-Based Chunking\n+ Source Metadata"];
+  dense [label="Dense Vector Index", shape=cylinder, fillcolor="#EEEAFE"];
+  bm25 [label="BM25 Sparse Index", shape=cylinder, fillcolor="#EEEAFE"];
+
+  pipeline [label="Pipeline Version", shape=diamond, fillcolor="#FFF4D6"];
+  v1 [label="v1: Pure Dense\nRetrieval"];
+  v2 [label="v2: Hybrid\nRetrieval"];
+  fusion [label="Reciprocal-Rank Fusion"];
+  rerank [label="Cross-Encoder\nRe-Ranking"];
+  filter [label="Cutoff + Access +\nConflict Filter"];
+  evidence [label="Top-K Evidence"];
+  context [label="Context Assembly"];
+  answer [label="Grounded Answer\n+ Citations", fillcolor="#E7F6EC"];
+
+  metrics [label="GET /metrics +\nStructured Logs", fillcolor="#FFF4D6"];
+  fallback [label="Primary Failure\nTimeout / Exception", shape=diamond, fillcolor="#FFE8E8"];
+  safe [label="BM25 Fallback\nor Safe Abstention", fillcolor="#FFE8E8"];
+  rollback [label="Live Rollback\nv2 to v1", fillcolor="#FFF4D6"];
+
+  agent -> ui -> api;
+  api -> acl -> router;
+  router -> small [label="Simple / exact"];
+  router -> strong [label="Complex / conflict"];
+
+  corpus -> ingest;
+  ingest -> manuals;
+  ingest -> wiki;
+  ingest -> tickets;
+  manuals -> chunk;
+  wiki -> chunk;
+  tickets -> chunk;
+  chunk -> dense;
+  chunk -> bm25;
+
+  api -> pipeline;
+  pipeline -> v1 [label="Baseline"];
+  pipeline -> v2 [label="Improved"];
+  v1 -> dense;
+  v1 -> filter;
+  v2 -> dense;
+  v2 -> bm25;
+  v2 -> fusion;
+  fusion -> rerank;
+  rerank -> filter;
+
+  filter -> evidence;
+  evidence -> context;
+  context -> small;
+  context -> strong;
+  small -> answer;
+  strong -> answer;
+  answer -> agent;
+
+  api -> metrics;
+  api -> fallback;
+  fallback -> safe [label="Activate"];
+  safe -> answer;
+  api -> rollback;
+}
